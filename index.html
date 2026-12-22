@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduTrack — Student Management System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">ET</div>
+        <div>
+          <h2>EduTrack</h2>
+          <span>Student Manager</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="dashboard">
+          <span>📊</span> Dashboard
+        </button>
+        <button class="nav-btn" data-tab="students">
+          <span>🎓</span> Students
+        </button>
+        <button class="nav-btn" data-tab="attendance">
+          <span>🗓️</span> Attendance
+        </button>
+        <button class="nav-btn" data-tab="grades">
+          <span>📝</span> Grades
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="themeToggle" class="btn btn-outline full-width">🌙 Dark Mode</button>
+        <button id="resetDemoBtn" class="btn btn-danger-outline full-width">↺ Reset Demo Data</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="icon-btn mobile-only" aria-label="Toggle Menu">☰</button>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="topbar-actions">
+          <button id="exportJsonBtn" class="btn btn-outline">⬇ Export JSON</button>
+          <label class="btn btn-outline file-label">
+            ⬆ Import JSON
+            <input type="file" id="importJsonInput" accept="application/json" hidden />
+          </label>
+          <button id="quickAddStudentBtn" class="btn btn-primary">+ Add Student</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Dashboard Section -->
+        <section id="tab-dashboard" class="tab-section active">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total Students</div>
+              <div class="stat-value primary" id="statTotalStudents">0</div>
+              <div class="stat-sub" id="statActiveStudents">0 active</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Departments</div>
+              <div class="stat-value" id="statDepartments">0</div>
+              <div class="stat-sub">Unique departments</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Today's Present</div>
+              <div class="stat-value success" id="statPresentToday">0</div>
+              <div class="stat-sub" id="statAttendanceDate">Today</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Average GPA</div>
+              <div class="stat-value warning" id="statAvgGpa">0.00</div>
+              <div class="stat-sub">Out of 4.00</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Recently Added Students</h3>
+              <button class="btn btn-sm btn-outline" data-goto="students">View All</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Roll / ID</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Semester</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentStudentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Students Section -->
+        <section id="tab-students" class="tab-section">
+          <div class="toolbar">
+            <input type="text" id="studentSearch" class="input" placeholder="Search by roll, name, department, or email..." />
+            <select id="deptFilter" class="input select-sm">
+              <option value="">All Departments</option>
+            </select>
+            <button id="openAddStudentModal" class="btn btn-primary">+ Add Student</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Roll / ID</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Semester</th>
+                    <th>Contact</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Attendance Section -->
+        <section id="tab-attendance" class="tab-section">
+          <div class="toolbar">
+            <input type="date" id="attendanceDateInput" class="input select-sm" />
+            <button id="markAllPresentBtn" class="btn btn-outline">✓ Mark All Present</button>
+            <button id="saveAttendanceBtn" class="btn btn-primary">Save Attendance</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Roll / ID</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="attendanceTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Grades Section -->
+        <section id="tab-grades" class="tab-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Add / Update Grade</h3>
+            </div>
+            <form id="gradeForm" class="form-row-4">
+              <select id="gradeStudentSelect" class="input" required></select>
+              <input type="text" id="gradeSubjectInput" class="input" placeholder="Subject (e.g. Math)" required />
+              <input type="number" id="gradeScoreInput" class="input" min="0" max="100" placeholder="Score (0-100)" required />
+              <button type="submit" class="btn btn-primary">Save Grade</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Student Grades</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Roll / ID</th>
+                    <th>Student</th>
+                    <th>Subject</th>
+                    <th>Score</th>
+                    <th>Grade</th>
+                    <th>GPA</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="gradesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Student Modal -->
+  <div class="modal-backdrop" id="studentModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="studentModalTitle">Add Student</h3>
+        <button class="icon-btn" data-close="studentModal">✕</button>
+      </div>
+      <form id="studentForm" class="form-stack">
+        <input type="hidden" id="studentDocIdInput" />
+        <div class="form-row">
+          <label>
+            <span>Roll / Student ID</span>
+            <input type="text" id="studentRollInput" class="input" placeholder="e.g. STU-101" required />
+          </label>
+          <label>
+            <span>Status</span>
+            <select id="studentStatusInput" class="input">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          <span>Full Name</span>
+          <input type="text" id="studentNameInput" class="input" required />
+        </label>
+        <div class="form-row">
+          <label>
+            <span>Department</span>
+            <input type="text" id="studentDeptInput" class="input" placeholder="e.g. CSE" required />
+          </label>
+          <label>
+            <span>Semester / Class</span>
+            <input type="text" id="studentSemInput" class="input" placeholder="e.g. 3rd" required />
+          </label>
+        </div>
+        <label>
+          <span>Email or Phone</span>
+          <input type="text" id="studentContactInput" class="input" required />
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="studentModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="script.js"></script>
+</body>
+</html>
